@@ -1,0 +1,51 @@
+"""
+SCOPE:
+    - Represent or accept an initial orbital state.
+    - Propagate that state to a requested time.
+    - Define the reference frame, time convention, and units explicitly.
+    - Return a result that can be checked against an independent reference.
+
+Implements two-body Keplerian propagation for elliptical orbits.
+
+Conventions:
+- distance:        km
+- time:            s
+- velocity:        km/s
+- angles:          radians
+- reference frame: Earth-centered inertial (ECI)
+"""
+
+import numpy as np
+from dataclasses import dataclass
+
+
+EARTH_MU_KM3_S2 = 398600.4418
+
+
+@dataclass(frozen=True)
+class OrbitalElements:
+    """Classical orbital elements describing a satellite orbit"""
+
+    semi_major_axis: float
+    eccentricity: float
+    inclination_rad: float
+    raan_rad: float
+    arg_periapsis_rad: float
+    mean_anomaly_rad: float
+
+    def __post_init__(self):
+        """Validate orbital elements after initialization"""
+        if self.semi_major_axis <= 0:
+            raise ValueError(
+                "Semi-major axis must be greater than zero."
+            )
+        
+        if not 0 <= self.eccentricity < 1:
+            raise ValueError(
+                "Eccentricity must satisfy 0<=e<1"
+            )
+        
+        if not 0 <= self.inclination_rad <= np.pi:
+            raise ValueError(
+                "Inclination must be between 0 and pi radians."
+            )
