@@ -49,3 +49,18 @@ class OrbitalElements:
             raise ValueError(
                 "Inclination must be between 0 and pi radians."
             )
+
+
+
+def mean_motion(
+        semi_major_axis_km,
+        mu_km3_s2=EARTH_MU_KM3_S2,
+):
+    """Calculate orbital mean motion in rad/s"""
+    if semi_major_axis_km <= 0:
+        raise ValueError("Semi-major axis must be greater than zero")
+
+    if mu_km3_s2 <= 0:
+            raise ValueError("Gravitational parameter must be greater than zero")
+
+    return np.sqrt(mu_km3_s2/semi_major_axis_km**3)
