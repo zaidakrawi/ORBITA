@@ -1,8 +1,8 @@
 import numpy as np
-from orbita.orbit.propagator import EARTH_MU_KM3_S2
-from orbita.orbit.propagator import OrbitalElements
-
-print(f"Earth's gravitaitonal parameter: {EARTH_MU_KM3_S2}")
+from orbita.orbit.propagator import (
+    OrbitalElements,
+    mean_motion
+)
 
 orbit = OrbitalElements(
     semi_major_axis=6878,
@@ -13,4 +13,9 @@ orbit = OrbitalElements(
     mean_anomaly_rad=0.0
     )
 
-print(orbit)
+
+n = mean_motion(orbit.semi_major_axis)
+
+print(f"Mean motion: {n} rad/s")
+print(f"Mean motion: {n*60} rad/min")
+print(f"Orbital period: {2*np.pi/n/60} minutes")

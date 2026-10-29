@@ -64,3 +64,12 @@ def mean_motion(
             raise ValueError("Gravitational parameter must be greater than zero")
 
     return np.sqrt(mu_km3_s2/semi_major_axis_km**3)
+
+
+def orbital_period(
+          semi_major_axis_km,
+          mu_km3_s2=EARTH_MU_KM3_S2,
+):
+     """Calculate orbital period in seconds"""
+     n = mean_motion(semi_major_axis_km, mu_km3_s2)
+     return 2*np.pi / n
