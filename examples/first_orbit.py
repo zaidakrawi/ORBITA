@@ -3,7 +3,8 @@ from orbita.orbit.propagator import (
     OrbitalElements,
     mean_motion,
     orbital_period,
-    eccentric_anomaly
+    eccentric_anomaly,
+    position_in_orbital_plane
 )
 
 orbit = OrbitalElements(
@@ -32,5 +33,11 @@ E = eccentric_anomaly(
 
 print(f"Eccentric anomaly: {E} rad")
 
-print(f"Mean anomaly: {orbit.mean_anomaly_rad}")
-print(f"Eccentricity: {orbit.eccentricity}")
+
+position = position_in_orbital_plane(
+    orbit.semi_major_axis,
+    orbit.eccentricity,
+    E
+)
+
+print(f"Position in orbital plane: {position} km")

@@ -97,3 +97,15 @@ def eccentric_anomaly(
                return E
 
      raise RuntimeError("Kepler's equation did not converge")
+
+
+def position_in_orbital_plane(
+          semi_major_axis_km,
+          eccentricity,
+          eccentric_anomaly_rad
+):
+     """Calculate position of satellite in orbital plan"""
+     x = semi_major_axis_km*(np.cos(eccentric_anomaly_rad) - eccentricity)
+     y = semi_major_axis_km*np.sqrt(1-eccentricity**2)*np.sin(eccentric_anomaly_rad)
+
+     return np.array([x, y])
