@@ -73,3 +73,27 @@ def orbital_period(
      """Calculate orbital period in seconds"""
      n = mean_motion(semi_major_axis_km, mu_km3_s2)
      return 2*np.pi / n
+
+
+def eccentric_anomaly(
+          mean_anomaly_rad,
+          eccentricity,
+          tolerance=1e-10,
+          max_iteration=100
+):
+     """Calculate eccentric anomaly in rad from Kepler's equation"""
+     #initial estimate
+     E = mean_anomaly_rad
+
+     #newton raphson
+     for _ in range(max_iteration):
+          f = E - eccentricity*np.sin(E) - mean_anomaly_rad
+          df = 1 - eccentricity*np.cos(E)
+
+          correction = f/df
+          E -= correction
+
+          if abs(correction) < tolerance:
+               return E
+
+     raise RuntimeError("Kepler's equation did not converge")
