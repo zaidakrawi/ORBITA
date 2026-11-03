@@ -21,6 +21,16 @@ from dataclasses import dataclass
 
 EARTH_MU_KM3_S2 = 398600.4418
 
+@dataclass(frozen=True)
+class PositionVector:
+     """Position vector with explicitly identified reference frame"""
+
+     x_km: float
+     y_km: float
+     z_km: float
+     frame: str
+
+
 
 @dataclass(frozen=True)
 class OrbitalElements:
@@ -108,4 +118,62 @@ def position_in_orbital_plane(
      x = semi_major_axis_km*(np.cos(eccentric_anomaly_rad) - eccentricity)
      y = semi_major_axis_km*np.sqrt(1-eccentricity**2)*np.sin(eccentric_anomaly_rad)
 
-     return np.array([x, y])
+     return PositionVector(
+          x_km=float(x),
+          y_km=float(y),
+          z_km=0.0,      #in orbital plane z=0,
+          frame="ORBITAL_PLANE"
+     )
+
+
+def perifocal_to_eci(
+          position: PositionVector,
+          orbit: OrbitalElements
+):
+     """Transform position from perifocal frame to ECI"""
+     if position.frame is not "ORBITAL_PLANE":
+          raise ValueError("Input position must be in ORBITAL_PLANE frame")
+     
+     Omega = orbit.raan_rad
+     i = orbit.inclination_rad
+     omega = orbit.arg_periapsis_rad
+
+     c0 = np.cos(Omega)
+     s0 = np.sin(Omega)
+     ci = np.cos(i)
+     si = np.sin(i)
+     cw = np.cos(omega)
+     sw = np.sin(omega)
+
+     transformation = np.array([
+          [
+            c0*cw - s0*sw*ci,
+            -c0*sw - s0*cw*ci,
+            s0*si
+          ],
+          [
+             s0*cw + c0*sw*ci,
+            -s0*sw + c0*cw*ci,
+            -c0*si
+          ],
+          [
+               sw*si,
+               cw*si,
+               ci
+          ]    
+     ])
+
+     r_pqw = np.array([
+          position.x_km,
+          position.y_km,
+          position.z_km
+     ])
+
+     r_eci = transformation@r_pqw
+
+     return PositionVector(
+          x_km=r_eci[0],
+          y_km=r_eci[1],
+          z_km=r_eci[2],
+          frame="ECI"
+     )

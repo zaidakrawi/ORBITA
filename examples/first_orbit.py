@@ -4,14 +4,15 @@ from orbita.orbit.propagator import (
     mean_motion,
     orbital_period,
     eccentric_anomaly,
-    position_in_orbital_plane
+    position_in_orbital_plane,
+    perifocal_to_eci
 )
 
 orbit = OrbitalElements(
     semi_major_axis=6878,
     eccentricity=0.001,
     inclination_rad=np.deg2rad(52),
-    raan_rad=0.0,
+    raan_rad=np.deg2rad(90.0),
     arg_periapsis_rad=0.0,
     mean_anomaly_rad=np.deg2rad(45.0)
     )
@@ -40,4 +41,36 @@ position = position_in_orbital_plane(
     E
 )
 
-print(f"Position in orbital plane: {position} km")
+#print(f"Position in orbital plane: {position} km")
+
+print("Position:", position)
+print("X:", position.x_km, "km")
+print("Y:", position.y_km, "km")
+print("Z:", position.z_km, "km")
+print("Frame:", position.frame)
+
+
+#reference frame change
+position_eci = perifocal_to_eci(position, orbit)
+
+print("\nECI position:")
+print(f"X: {position_eci.x_km:} km")
+print(f"Y: {position_eci.y_km:} km")
+print(f"Z: {position_eci.z_km:} km")
+print(f"Frame: {position_eci.frame}")
+
+
+radius_pqw = np.linalg.norm([
+    position.x_km,
+    position.y_km,
+    position.z_km,
+])
+
+radius_eci = np.linalg.norm([
+    position_eci.x_km,
+    position_eci.y_km,
+    position_eci.z_km,
+])
+
+print(f"\nRadius in PQW: {radius_pqw:.6f} km")
+print(f"Radius in ECI: {radius_eci:.6f} km")
