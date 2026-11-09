@@ -177,3 +177,37 @@ def perifocal_to_eci(
           z_km=r_eci[2],
           frame="ECI"
      )
+
+
+def mean_anomaly_at_time(
+          initial_mean_anomaly_rad,
+          mean_motion_rad_s,
+          elapsed_time_s
+):
+     """Calculate mean anomaly at a given time"""
+     return initial_mean_anomaly_rad + mean_motion_rad_s*elapsed_time_s
+
+
+
+def propagate_position(
+          orbit: OrbitalElements,
+          elapsed_time_s: float,
+) -> PositionVector:
+     """Propogate orbit, returns the satellite's position in ECI"""
+
+     #mean motion
+     n = mean_motion(orbit.semi_major_axis)
+
+     #mean anomaly
+     M = mean_anomaly_at_time(orbit.mean_anomaly_rad, n, elapsed_time_s)
+
+     #solve Kepler's equation
+     E = eccentric_anomaly(M, orbit.eccentricity)
+
+     #calculate position in orbital plane
+     position_pqw = position_in_orbital_plane(orbit.semi_major_axis, orbit.eccentricity, E)
+
+     #transform into ECI coord
+     position_eci = perifocal_to_eci(position_pqw, orbit)
+
+     return position_eci

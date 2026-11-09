@@ -5,7 +5,9 @@ from orbita.orbit.propagator import (
     orbital_period,
     eccentric_anomaly,
     position_in_orbital_plane,
-    perifocal_to_eci
+    perifocal_to_eci,
+    mean_anomaly_at_time,
+    propagate_position
 )
 
 orbit = OrbitalElements(
@@ -74,3 +76,19 @@ radius_eci = np.linalg.norm([
 
 print(f"\nRadius in PQW: {radius_pqw:.6f} km")
 print(f"Radius in ECI: {radius_eci:.6f} km")
+
+#=========================
+
+n = mean_motion(orbit.semi_major_axis)
+
+elapsed_time_s = 600 #10min
+
+M_new = mean_anomaly_at_time(orbit.mean_anomaly_rad, n, elapsed_time_s)
+
+print(f"\nElapsed time: {elapsed_time_s} seconds")
+print(f"Initial mean anomaly: {orbit.mean_anomaly_rad:.6f} rad")
+print(f"New mean anomaly: {M_new:.6f} rad")
+
+
+position_600 = propagate_position(orbit, 600)
+print(f"\nSatellite position after 600 seconds: {position_600}")
