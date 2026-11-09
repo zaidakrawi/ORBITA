@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib.pyplot as plt
 from orbita.orbit.propagator import (
     OrbitalElements,
     mean_motion,
@@ -7,8 +8,11 @@ from orbita.orbit.propagator import (
     position_in_orbital_plane,
     perifocal_to_eci,
     mean_anomaly_at_time,
-    propagate_position
+    propagate_position,
+    propagate_trajectory
 )
+
+EARTH_RADIUS_KM = 6371.0
 
 orbit = OrbitalElements(
     semi_major_axis=6878,
@@ -92,3 +96,89 @@ print(f"New mean anomaly: {M_new:.6f} rad")
 
 position_600 = propagate_position(orbit, 600)
 print(f"\nSatellite position after 600 seconds: {position_600}")
+
+
+radius_600 = np.linalg.norm([
+    position_600.x_km,
+    position_600.y_km,
+    position_600.z_km,
+])
+
+print(f"\nRadius after 600 seconds: {radius_600:.6f} km")
+
+r_min = orbit.semi_major_axis * (1 - orbit.eccentricity)
+r_max = orbit.semi_major_axis * (1 + orbit.eccentricity)
+
+print(f"Minimum orbital radius: {r_min:.6f} km")
+print(f"Maximum orbital radius: {r_max:.6f} km")
+
+assert r_min <= radius_600 <= r_max
+
+print("Orbital radius validation passed!")
+
+
+#===========================================
+# GENERATE FIRST VISUALISATION
+
+times = [0, 60, 120,180, 240, 300]
+trajectory = propagate_trajectory(orbit, times)
+
+for t, position in zip(times, trajectory):
+    print(f"Time: {t} s and position: {position}")
+
+
+period_s = orbital_period(orbit.semi_major_axis)
+times = np.arange(0, period_s, 60)
+
+trajectory = propagate_trajectory(orbit, times.tolist())
+
+print(f"Orbital period: {period_s} seconds")
+print(f"Number of trajectory points: {len(trajectory)}")
+
+x = [position.x_km for position in trajectory]
+y = [position.y_km for position in trajectory]
+z = [position.z_km for position in trajectory]
+
+#generate Earth sphere
+u = np.linspace(0, 2*np.pi, 50)
+v = np.linspace(0, np.pi, 50)
+
+earth_x = EARTH_RADIUS_KM*np.outer(np.cos(u), np.sin(v))
+earth_y = EARTH_RADIUS_KM*np.outer(np.sin(u), np.sin(v))
+earth_z = EARTH_RADIUS_KM*np.outer(np.ones_like(u), np.cos(v))
+
+#add 3d plot
+fig = plt.figure(figsize=(10,8))
+ax = fig.add_subplot(111, projection="3d")
+
+ax.plot_surface(
+    earth_x,
+    earth_y,
+    earth_z,
+    alpha=0.5
+)
+ax.plot(x,y,z, label="Satellite orbit")
+
+ax.scatter(x[0], y[0], z[0], label="Initial Position")
+ax.scatter(x[-1], y[-1], z[-1], label="Final Position")
+
+ax.set_xlabel("X (km)")
+ax.set_ylabel("Y (km)")
+ax.set_zlabel("Z (km)")
+
+ax.set_title("ORBITA - Satellite Orbit (ECI)")
+ax.set_box_aspect([1, 1, 1])
+limit = max(
+    max(abs(np.array(x))),
+    max(abs(np.array(y))),
+    max(abs(np.array(z))),
+    EARTH_RADIUS_KM
+) * 1.1
+
+ax.set_xlim(-limit, limit)
+ax.set_ylim(-limit, limit)
+ax.set_zlim(-limit, limit)
+
+ax.legend()
+
+plt.show()

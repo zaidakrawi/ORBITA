@@ -211,3 +211,13 @@ def propagate_position(
      position_eci = perifocal_to_eci(position_pqw, orbit)
 
      return position_eci
+
+
+
+def propagate_trajectory(
+          orbit: OrbitalElements,
+          elapsed_time_s: list[float]
+) -> list[PositionVector]:
+     """Calculate position of satellite at each timestep given through a list in elapsed_time_s"""
+     positions = [propagate_position(orbit, t) for t in elapsed_time_s]
+     return positions
