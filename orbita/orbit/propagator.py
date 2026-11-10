@@ -221,3 +221,20 @@ def propagate_trajectory(
      """Calculate position of satellite at each timestep given through a list in elapsed_time_s"""
      positions = [propagate_position(orbit, t) for t in elapsed_time_s]
      return positions
+
+
+def find_equatorial_crossings(trajectory: list[PositionVector]) -> list[tuple[int, str]]:
+     """Identify when satellite crosses Earth's equatorial plane"""
+     crossings = []
+
+     for i in range(len(trajectory) - 1):
+          z1 = trajectory[i].z_km
+          z2 = trajectory[i+1].z_km
+
+          if z1<0 and z2>=0:
+               crossings.append((i, "ascending"))
+          elif z1>0 and z2<=0:
+               crossings.append((i, "descending"))
+    
+     return crossings
+        

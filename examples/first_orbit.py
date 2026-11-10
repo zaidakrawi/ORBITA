@@ -9,7 +9,8 @@ from orbita.orbit.propagator import (
     perifocal_to_eci,
     mean_anomaly_at_time,
     propagate_position,
-    propagate_trajectory
+    propagate_trajectory,
+    find_equatorial_crossings
 )
 
 EARTH_RADIUS_KM = 6371.0
@@ -147,6 +148,16 @@ earth_x = EARTH_RADIUS_KM*np.outer(np.cos(u), np.sin(v))
 earth_y = EARTH_RADIUS_KM*np.outer(np.sin(u), np.sin(v))
 earth_z = EARTH_RADIUS_KM*np.outer(np.ones_like(u), np.cos(v))
 
+#generate Earth equatorial plane
+r = np.linspace(0, EARTH_RADIUS_KM, 30)
+theta = np.linspace(0, 2*np.pi, 60)
+
+R, Theta = np.meshgrid(r, theta)
+
+plane_x = R*np.cos(Theta)
+plane_y = R*np.sin(Theta)
+plane_z = np.zeros_like(plane_x)
+
 #add 3d plot
 fig = plt.figure(figsize=(10,8))
 ax = fig.add_subplot(111, projection="3d")
@@ -156,6 +167,12 @@ ax.plot_surface(
     earth_y,
     earth_z,
     alpha=0.5
+)
+ax.plot_surface(
+    plane_x,
+    plane_y,
+    plane_z,
+    alpha=0.2
 )
 ax.plot(x,y,z, label="Satellite orbit")
 
@@ -182,3 +199,10 @@ ax.set_zlim(-limit, limit)
 ax.legend()
 
 plt.show()
+
+#================================
+
+crossings = find_equatorial_crossings(trajectory)
+
+for index, direction in crossings:
+    print(f"{direction.capitalize()} crossing between t = {times[index]} s and t = {times[index+1]} s")
