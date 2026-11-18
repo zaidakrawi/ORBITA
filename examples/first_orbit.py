@@ -121,11 +121,12 @@ print("Orbital radius validation passed!")
 #===========================================
 # GENERATE FIRST VISUALISATION
 
-times = [0, 60, 120,180, 240, 300]
-trajectory = propagate_trajectory(orbit, times)
+# times = [0, 60, 120, 180, 240, 300]
+# trajectory = propagate_trajectory(orbit, times)
 
-for t, position in zip(times, trajectory):
-    print(f"Time: {t} s and position: {position}")
+
+# for t, position in zip(times, trajectory):
+#     print(f"Time: {t} s and position: {position}")
 
 
 period_s = orbital_period(orbit.semi_major_axis)
@@ -139,6 +140,22 @@ print(f"Number of trajectory points: {len(trajectory)}")
 x = [position.x_km for position in trajectory]
 y = [position.y_km for position in trajectory]
 z = [position.z_km for position in trajectory]
+
+crossings = find_equatorial_crossings(
+    trajectory,
+    times.tolist(),
+)
+
+for crossing_time, direction in crossings:
+    position = propagate_position(orbit, crossing_time)
+
+    print(
+        f"{direction.capitalize()} node at "
+        f"t = {crossing_time:.2f} s"
+        f"x = {position.x_km:.2f} km"
+        f"y = {position.y_km:.2f} km"
+        f"z = {position.z_km:.2f} km"
+    )
 
 #generate Earth sphere
 u = np.linspace(0, 2*np.pi, 50)
@@ -176,6 +193,21 @@ ax.plot_surface(
 )
 ax.plot(x,y,z, label="Satellite orbit")
 
+##crossings
+for crossing_time, direction in crossings:
+    node_position = propagate_position(orbit, crossing_time)
+
+    marker = "^" if direction == "ascending" else "v"
+
+    ax.scatter(
+        node_position.x_km,
+        node_position.y_km,
+        node_position.z_km,
+        marker=marker,
+        s=80,
+        label=f"{direction.capitalize()} node",
+    )
+
 ax.scatter(x[0], y[0], z[0], label="Initial Position")
 ax.scatter(x[-1], y[-1], z[-1], label="Final Position")
 
@@ -202,7 +234,8 @@ plt.show()
 
 #================================
 
-crossings = find_equatorial_crossings(trajectory)
+crossings = find_equatorial_crossings(
+    trajectory,
+    times.tolist(),
+)
 
-for index, direction in crossings:
-    print(f"{direction.capitalize()} crossing between t = {times[index]} s and t = {times[index+1]} s")

@@ -223,18 +223,31 @@ def propagate_trajectory(
      return positions
 
 
-def find_equatorial_crossings(trajectory: list[PositionVector]) -> list[tuple[int, str]]:
+
+def find_equatorial_crossings(
+          trajectory: list[PositionVector],
+          elapsed_time_s: list[float]
+) -> list[tuple[float, str]]:
      """Identify when satellite crosses Earth's equatorial plane"""
+     if len(trajectory) != len(elapsed_time_s):
+          raise ValueError("Trajectory and time arrays must have equal lengths")
+
      crossings = []
 
      for i in range(len(trajectory) - 1):
+          t1 = elapsed_time_s[i]
+          t2 = elapsed_time_s[i+1]
+
           z1 = trajectory[i].z_km
           z2 = trajectory[i+1].z_km
 
           if z1<0 and z2>=0:
-               crossings.append((i, "ascending"))
+               crossing_time = t1 - (z1/(z2-z1))*(t2-t1)
+               crossings.append((crossing_time, "ascending"))
           elif z1>0 and z2<=0:
-               crossings.append((i, "descending"))
+               crossing_time = t1 - (z1/(z2-z1))*(t2-t1)
+               crossings.append((crossing_time, "descending"))
     
      return crossings
+        
         
