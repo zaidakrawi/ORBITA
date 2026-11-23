@@ -13,6 +13,14 @@ Conventions:
 - velocity:        km/s
 - angles:          radians
 - reference frame: Earth-centered inertial (ECI)
+
+Assumptions/limitations
+- Gravity model: Two-body Keplerian motion using constant Earth gravitational parameter
+- Supported orbits: Elliptical orbits with 0<=e<1
+- Perturbations: Atmospheric drag, J2 etc. are neglected
+- Time: Propagation uses elapsed seconds relative to the initial orbital elements
+- Reference frame: Positions are expressed in an idealized Earth-centered inertial frame. A precise realization and epoch have not yet been established.
+- Numerical limitations: Newton-Raphson convergence and interpolated crossing times have limitations in accordance with above
 """
 
 import numpy as np
