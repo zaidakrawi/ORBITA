@@ -25,6 +25,7 @@ Assumptions/limitations
 
 import numpy as np
 from dataclasses import dataclass
+import math
 
 
 EARTH_MU_KM3_S2 = 398600.4418
@@ -53,9 +54,9 @@ class OrbitalElements:
 
     def __post_init__(self):
         """Validate orbital elements after initialization"""
-        if self.semi_major_axis <= 0:
+        if not math.isfinite(self.semi_major_axis) or self.semi_major_axis <= 0:
             raise ValueError(
-                "Semi-major axis must be greater than zero."
+                "Semi-major axis must be finite and greater than zero."
             )
         
         if not 0 <= self.eccentricity < 1:
@@ -67,7 +68,21 @@ class OrbitalElements:
             raise ValueError(
                 "Inclination must be between 0 and pi radians."
             )
+        
+        if not math.isfinite(self.raan_rad):
+          raise ValueError(
+               "RAAN must be finite."
+          )
+        
+        if not math.isfinite(self.arg_periapsis_rad):
+          raise ValueError(
+               "Argument of periapsis must be finite."
+          )
 
+        if not math.isfinite(self.mean_anomaly_rad):
+          raise ValueError(
+               "Mean anomaly must be finite."
+          )
 
 
 def mean_motion(

@@ -1,5 +1,6 @@
 import numpy as np
 import unittest
+from scipy.integrate import solve_ivp
 
 from orbita.orbit.propagator import (
     OrbitalElements,
@@ -303,3 +304,132 @@ class TestPropagator(unittest.TestCase):
                 mean_anomaly_rad=0
             )
         
+    
+    def test_circular_orbit_reference_position(self):
+        """Compare propagation against a known analytical position"""
+        orbit = OrbitalElements(
+            semi_major_axis=7000,
+            eccentricity=0,
+            inclination_rad=0,
+            raan_rad=0,
+            arg_periapsis_rad=0,
+            mean_anomaly_rad=0
+        )
+
+        mu = 398600.4418
+        quarter_period = (np.pi/2)*np.sqrt(orbit.semi_major_axis**3/mu)
+        position = propagate_position(orbit, quarter_period)
+
+        self.assertAlmostEqual(
+            position.x_km,
+            0,
+            delta=1e-6
+        )
+        self.assertAlmostEqual(
+            position.y_km,
+            7000,
+            delta=1e-6
+        )
+        self.assertAlmostEqual(
+            position.z_km,
+            0,
+            delta=1e-6
+        )
+
+    
+    def test_propagation_against_numerical_integration(self):
+        """Compare Keplerian propagation against numerical integration"""
+        mu = 398600.4418
+
+        orbit = OrbitalElements(
+            semi_major_axis=8000,
+            eccentricity=0.1,
+            inclination_rad=0,
+            raan_rad=0,
+            arg_periapsis_rad=0,
+            mean_anomaly_rad=0
+        )
+
+        def two_body_equation(t, state):
+            """Two-body equations of motion in Cartesian coordinates"""
+
+            x, y, z, vx, vy, vz = state
+
+            r = np.sqrt(x**2 + y**2 + z**2)
+
+            ax = -mu*x/r**3
+            ay = -mu*y/r**3
+            az = -mu*z/r**3
+
+            return [vx, vy, vz, ax, ay, az]
+        
+        r_periapsis = orbit.semi_major_axis*(1-orbit.eccentricity)
+
+        v_periapsis = np.sqrt(
+            mu*(1+orbit.eccentricity) / (orbit.semi_major_axis*(1-orbit.eccentricity))
+        )
+
+        initial_state = [r_periapsis, 0, 0, 0, v_periapsis, 0]
+
+        period = 2*np.pi*np.sqrt(orbit.semi_major_axis**3/mu)
+        times = np.linspace(0, period, 9)
+
+        sol = solve_ivp(
+            two_body_equation,
+            (0, period),
+            initial_state,
+            t_eval=times,
+            rtol=1e-10,
+            atol=1e-12
+        )
+        self.assertTrue(sol.success, sol.message)
+        
+        for i, t in enumerate(times):
+            orbita_position = propagate_position(orbit, t)
+            reference_position = sol.y[:3, i]
+
+            self.assertAlmostEqual(
+                orbita_position.x_km,
+                reference_position[0],
+                delta=1e-4
+            )
+            self.assertAlmostEqual(
+                orbita_position.y_km,
+                reference_position[1],
+                delta=1e-4
+            )
+            self.assertAlmostEqual(
+                orbita_position.z_km,
+                reference_position[2],
+                delta=1e-4
+            )
+
+        
+    def test_nonfinite_semi_major_axis(self):
+        """Semi major axis must be finite"""
+        
+        for invalid_a in [np.nan, np.inf]:
+            with self.subTest(semi_major_axis=invalid_a):
+                with self.assertRaises(ValueError):
+                    OrbitalElements(
+                        semi_major_axis=invalid_a,
+                        eccentricity=0.1,
+                        inclination_rad=np.deg2rad(52),
+                        raan_rad=0,
+                        arg_periapsis_rad=0,
+                        mean_anomaly_rad=0
+                    )
+
+
+    def test_nonfinite_raan(self):
+        """RAAN must be fineite"""
+
+        with self.assertRaises(ValueError):
+            OrbitalElements(
+                semi_major_axis=6878,
+                eccentricity=0.1,
+                inclination_rad=np.deg2rad(52),
+                raan_rad=np.nan,
+                arg_periapsis_rad=0,
+                mean_anomaly_rad=0
+            )
