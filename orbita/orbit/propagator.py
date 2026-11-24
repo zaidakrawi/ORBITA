@@ -154,7 +154,7 @@ def perifocal_to_eci(
           orbit: OrbitalElements
 ):
      """Transform position from perifocal frame to ECI"""
-     if position.frame is not "ORBITAL_PLANE":
+     if position.frame != "ORBITAL_PLANE":
           raise ValueError("Input position must be in ORBITAL_PLANE frame")
      
      Omega = orbit.raan_rad
