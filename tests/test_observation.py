@@ -5,7 +5,7 @@ from orbita.orbit.propagator import PositionVector
 from orbita.geometry.observation import (
     slant_range,
     elevation_angle,
-    is_visible
+    is_visible,
 )
 
 
@@ -81,3 +81,13 @@ class TestObservation(unittest.TestCase):
 
         self.assertTrue(is_visible(visible_satellite, ground_station))
         self.assertFalse(is_visible(hidden_satellite, ground_station))
+
+
+    def test_visibility_with_elevation_mask(self):
+        """Verify visibility given a minimum elevation angle"""
+        satellite = PositionVector(x_km=6471, y_km=1000, z_km=0, frame="ECI")
+        
+        ground = (6371, 0, 0)
+
+        self.assertTrue(is_visible(satellite, ground))
+        self.assertFalse(is_visible(satellite, ground, np.deg2rad(10)))

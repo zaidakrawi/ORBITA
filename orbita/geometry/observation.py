@@ -55,12 +55,12 @@ def elevation_angle(
 
 def is_visible(
         satellite_eci: PositionVector,
-        ground_eci: tuple[float, float, float]
+        ground_eci: tuple[float, float, float],
+        min_elevation_rad: float = 0.0,
 ) -> bool:
-    """Determine whether a satellite is above the geometric horizon"""
+    """Determine whether a satellite is above the geometric horizon based
+    on a given minimum elevation (initialized at 0 radians/degrees)
+    """
     elevation = elevation_angle(satellite_eci, ground_eci)
 
-    if elevation>0:
-        return True
-    else:
-        return False
+    return elevation > min_elevation_rad
