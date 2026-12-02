@@ -19,7 +19,8 @@ from orbita.geometry.frames import ecef_to_eci
 from orbita.geometry.observation import (
     slant_range,
     elevation_angle,
-    is_visible
+    is_visible,
+    azimuth_angle
 )
 
 
@@ -63,10 +64,19 @@ for t in times:
     #visibility
     visible = is_visible(position_sat, position_g_eci)
 
+    try:
+        azimuth_rad = azimuth_angle(position_sat, station, t)
+        azimuth_deg = np.rad2deg(azimuth_rad)
+        azimuth_text = f"{azimuth_deg:.2f} deg"
+
+    except ValueError:
+        azimuth_text = "Undefined"
+
     print(
         f"Time: {t} s | "
         f"Range: {d} km | "
         f"Elevation: {elevation_deg} deg | "
+        f"Azimuth: {azimuth_text} | "
         f"Visible: {visible} "
     )
 

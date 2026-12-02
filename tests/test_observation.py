@@ -6,7 +6,9 @@ from orbita.geometry.observation import (
     slant_range,
     elevation_angle,
     is_visible,
+    azimuth_angle
 )
+from orbita.geometry.ground_station import GroundStation
 
 
 
@@ -91,3 +93,34 @@ class TestObservation(unittest.TestCase):
 
         self.assertTrue(is_visible(satellite, ground))
         self.assertFalse(is_visible(satellite, ground, np.deg2rad(10)))
+
+
+    def test_azimuth_east(self):
+        """Satellite due east must have azimuth of 90 degrees"""
+        station = GroundStation(0, 0, 0)
+
+        satellite = PositionVector(6371, 1000, 0, frame="ECI")
+
+        azimuth = azimuth_angle(satellite, station, elapsed_time_s=0)
+
+        self.assertAlmostEqual(azimuth, np.pi/2, delta=1e-10)
+
+
+    def test_azimuth_north(self):
+        """Satellite due north must have azimuth of 0 degrees"""
+        station = GroundStation(0, 0, 0)
+
+        satellite = PositionVector(6371, 0, 1000, frame="ECI")
+
+        azimuth = azimuth_angle(satellite, station, elapsed_time_s=0)
+
+        self.assertAlmostEqual(azimuth, 0, delta=1e-10)
+
+    
+    def test_azimuth_zenith(self):
+        """Azimuth must be undefined for a satellite directly overhead"""
+        satellite = PositionVector(6871, 0, 0, frame="ECI")
+        station = GroundStation(0, 0, 0)
+
+        with self.assertRaises(ValueError):
+            azimuth_angle(satellite, station, elapsed_time_s=0)
