@@ -32,11 +32,11 @@ def free_space_path_loss(f_hz: float, d_m: float) -> float:
 def received_power_dbw(
         transmit_power_dbw: float,
         transmit_gain_dbi: float,
-        received_gain_dbi: float,
+        receive_gain_dbi: float,
         path_loss_db: float
-):
+) -> float:
     """Calculate received power in dBW using basic link budget"""
-    return transmit_power_dbw + transmit_gain_dbi + received_gain_dbi - path_loss_db
+    return transmit_power_dbw + transmit_gain_dbi + receive_gain_dbi - path_loss_db
 
 
 def thermal_noise(T_k:float, BW_hz: float) -> float:
@@ -50,3 +50,18 @@ def thermal_noise(T_k:float, BW_hz: float) -> float:
         raise ValueError("Noise bandwidth must be positive and finite")
     
     return k_B*T_k*BW_hz
+
+
+def thermal_noise_dbw(T_k: float, BW_hz: float) -> float:
+    """Calculate receiver thermal noise power in dBW"""
+    noise = thermal_noise(T_k, BW_hz)
+
+    return 10*np.log10(noise)
+
+
+def interference_to_noise_db(
+        interference_power_dbw: float,
+        noise_power_dbw: float
+) -> float:
+    """Calculate interference-to-noise ratio in dB"""
+    return interference_power_dbw - noise_power_dbw
