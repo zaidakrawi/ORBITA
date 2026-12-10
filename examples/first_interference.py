@@ -1,4 +1,12 @@
+"""
+Example satellite interference scenario.
+
+Assumptions: when the satellite is below geometric horizon, the direct free-space interference model
+is not applicable.
+"""
+
 import numpy as np
+import matplotlib.pyplot as plt
 
 from orbita.orbit.propagator import (
     OrbitalElements,
@@ -48,33 +56,6 @@ station = GroundStation(
     altitude_km=0
 )
 
-elapsed_time_s = 0
-
-position_sat_eci = propagate_position(orbit, elapsed_time_s)
-position_g_ecef = geographic_to_ecef(station)
-position_g_eci = ecef_to_eci(position_g_ecef, elapsed_time_s)
-
-visible = is_visible(position_sat_eci, position_g_eci)
-d = slant_range(position_sat_eci, position_g_eci)
-
-d_m = d*1000
-
-fspl = free_space_path_loss(f, d_m)
-
-P_int = received_power_dbw(P_t, G_t, G_r, fspl)
-thermal_noise = thermal_noise_dbw(noise_temp, noise_BW)
-I_N = interference_to_noise_db(P_int, thermal_noise)
-
-
-print(f"Satellite visiblity: {visible}")
-print(f"Slant range: {d} km.")
-print(f"Free space path loss: {fspl} dB")
-
-print(f"Received interference power: {P_int} dBW")
-print(f"Thermal noise power: {thermal_noise} dBW")
-print(f"Interference-to-noise ratio: {I_N} dB")
-
-
 
 times = np.arange(0, 901, 10)
 
@@ -90,7 +71,7 @@ for t in times:
     visible = is_visible(position_sat_eci, position_g_eci)
 
     if not visible:
-        inr_values.append(np.nan)
+        inr_values.append(np.nan)   #filter out of reach instead of returning 0
         continue
 
     d = slant_range(position_sat_eci, position_g_eci)
@@ -99,4 +80,18 @@ for t in times:
     fspl = free_space_path_loss(f, d_m)
 
     P_int = received_power_dbw(P_t, G_t, G_r, fspl)
-    inr_values.append(interference_to_noise_db(P_int, thermal_noise))
+    inr_values.append(interference_to_noise_db(P_int, noise_dbw))
+
+
+fig, ax = plt.subplots(figsize=(10, 5))
+
+ax.plot(times, inr_values, label="I/N")
+ax.set_xlim(times[0], times[-1])        # extend x-axis to full 900 seconds, including nan values
+ax.set_xlabel("Time, s")
+ax.set_ylabel("Interference-to-noise ratio, dB")
+ax.set_title("ORBITA - Satellite interference-to-noise ratio")
+
+ax.legend()
+ax.grid(True)
+
+plt.show()
