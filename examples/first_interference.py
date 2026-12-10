@@ -19,7 +19,8 @@ from orbita.geometry.ground_station import (
 from orbita.geometry.frames import ecef_to_eci
 from orbita.geometry.observation import (
     slant_range,
-    is_visible
+    is_visible,
+    elevation_angle
 )
 
 from orbita.rf.propagation import (
@@ -60,6 +61,7 @@ station = GroundStation(
 times = np.arange(0, 901, 10)
 
 inr_values = []
+off_axis_deg_values = []
 
 position_g_ecef = geographic_to_ecef(station)
 noise_dbw = thermal_noise_dbw(noise_temp, noise_BW)
@@ -72,7 +74,12 @@ for t in times:
 
     if not visible:
         inr_values.append(np.nan)   #filter out of reach instead of returning 0
+        off_axis_deg_values.append(np.nan)
         continue
+
+    elevation_rad = elevation_angle(position_sat_eci, position_g_eci)
+    off_axis_rad = np.pi/2 - elevation_rad
+    off_axis_deg_values.append(np.rad2deg(off_axis_rad))
 
     d = slant_range(position_sat_eci, position_g_eci)
     d_m = d*1000
@@ -82,16 +89,30 @@ for t in times:
     P_int = received_power_dbw(P_t, G_t, G_r, fspl)
     inr_values.append(interference_to_noise_db(P_int, noise_dbw))
 
+# Plot 1: I/N
+fig1, ax1 = plt.subplots(figsize=(10, 5))
 
-fig, ax = plt.subplots(figsize=(10, 5))
+ax1.plot(times, inr_values, label="I/N")
+ax1.set_xlim(times[0], times[-1])        # extend x-axis to full 900 seconds, including nan values
+ax1.set_xlabel("Time, s")
+ax1.set_ylabel("Interference-to-noise ratio, dB")
+ax1.set_title("ORBITA - Satellite interference-to-noise ratio")
 
-ax.plot(times, inr_values, label="I/N")
-ax.set_xlim(times[0], times[-1])        # extend x-axis to full 900 seconds, including nan values
-ax.set_xlabel("Time, s")
-ax.set_ylabel("Interference-to-noise ratio, dB")
-ax.set_title("ORBITA - Satellite interference-to-noise ratio")
+ax1.legend()
+ax1.grid(True)
 
-ax.legend()
-ax.grid(True)
+
+# Plot 2: Off axis angle
+fig2, ax2 = plt.subplots(figsize=(10, 5))
+
+ax2.plot(times, off_axis_deg_values, label="Off-axis angle")
+ax2.set_xlim(times[0], times[-1])        # extend x-axis to full 900 seconds, including nan values
+ax2.set_xlabel("Time, s")
+ax2.set_ylabel("Off-axis angle, degrees")
+ax2.set_title("ORBITA - Ground antenna off-axis angle")
+
+ax2.legend()
+ax2.grid(True)
+
 
 plt.show()
